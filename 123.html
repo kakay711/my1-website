@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>射龍門計算工具</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#0f172a;color:white}
+.screen{padding:16px}
+.hidden{display:none}
+input,button{font-size:16px;padding:10px;margin:6px 0;border-radius:8px;border:none}
+button{background:#22c55e;color:white}
+.top{height:45vh;border-bottom:2px solid #334155}
+.bottom{height:45vh}
+.card{font-size:34px;margin:10px}
+.row{display:flex;gap:16px;align-items:center}
+</style>
+</head>
+<body>
+
+<div id="setup" class="screen">
+<h2>射龍門設定</h2>
+
+<div>
+玩家人數<br>
+<input id="playerCount" type="number" value="4">
+</div>
+
+<div>
+每人投入底池<br>
+<input id="baseChip" type="number" value="100">
+</div>
+
+<div>
+撲克牌副數<br>
+<input id="deckCount" type="number" value="1">
+</div>
+
+<button id="startBtn">開始遊戲</button>
+</div>
+
+<div id="game" class="hidden">
+
+<div class="screen top">
+<h3>桌面資訊</h3>
+
+<div>彩池：<span id="pot">0</span></div>
+<div>剩餘牌數：<span id="deckRemaining">0</span></div>
+<div>目前玩家：<span id="currentPlayer">1</span></div>
+
+<h3>龍門</h3>
+<div class="row">
+<div class="card" id="card1">?</div>
+<div class="card" id="card2">?</div>
+</div>
+
+<h3>第三張牌</h3>
+<div class="card" id="card3">?</div>
+
+<div id="result"></div>
+</div>
+
+<div class="screen bottom">
+<h3>玩家操作</h3>
+
+下注金額<br>
+<input id="bet" type="number" value="100">
+<br>
+
+<button id="dealBtn">發龍門</button>
+<button id="drawBtn">抽第三張</button>
+<button id="nextBtn">下一位</button>
+
+</div>
+
+</div>
+
+<script>
+let players=0
+let baseChip=0
+let pot=0
+let deck=[]
+let currentPlayer=1
+let gate=[]
+
+function buildDeck(count){
+let cards=[]
+for(let d=0;d<count;d++){
+for(let i=1;i<=13;i++){
+for(let s=0;s<4;s++){
+cards.push(i)
+}
+}
+}
+return shuffle(cards)
+}
+
+function shuffle(array){
+for(let i=array.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1))
+let temp=array[i]
+array[i]=array[j]
+array[j]=temp
+}
+return array
+}
+
+function startGame(){
+players=parseInt(document.getElementById("playerCount").value)
+baseChip=parseInt(document.getElementById("baseChip").value)
+let deckCount=parseInt(document.getElementById("deckCount").value)
+
+pot=players*baseChip
+currentPlayer=1
+
+deck=buildDeck(deckCount)
+
+updateUI()
+
+document.getElementById("setup").classList.add("hidden")
+document.getElementById("game").classList.remove("hidden")
+}
+
+function dealGate(){
+if(deck.length<3){
+deck=shuffle(deck)
+}
+
+gate=[deck.pop(),deck.pop()]
+
+document.getElementById("card1").innerText=gate[0]
+document.getElementById("card2").innerText=gate[1]
+
+document.getElementById("card3").innerText="?"
+document.getElementById("result").innerText=""
+
+updateUI()
+}
+
+function drawThird(){
+if(gate.length<2)return
+
+let bet=parseInt(document.getElementById("bet").value)
+let third=deck.pop()
+
+document.getElementById("card3").innerText=third
+
+let a=Math.min(gate[0],gate[1])
+let b=Math.max(gate[0],gate[1])
+
+let result=""
+
+if(third===gate[0]||third===gate[1]){
+pot+=bet*2
+result="撞柱！輸 "+(bet*2)
+}
+else if(third>a && third<b){
+pot-=bet
+result="中龍門！贏 "+bet
+}
+else{
+pot+=bet
+result="沒中，輸 "+bet
+}
+
+document.getElementById("result").innerText=result
+
+updateUI()
+}
+
+function nextPlayer(){
+currentPlayer++
+if(currentPlayer>players)currentPlayer=1
+updateUI()
+}
+
+function updateUI(){
+document.getElementById("pot").innerText=pot
+
+document.getElementById("deckRemaining").innerText=deck.length
+
+document.getElementById("currentPlayer").innerText=currentPlayer
+}
+
+document.getElementById("startBtn").addEventListener("click",startGame)
+document.getElementById("dealBtn").addEventListener("click",dealGate)
+document.getElementById("drawBtn").addEventListener("click",drawThird)
+document.getElementById("nextBtn").addEventListener("click",nextPlayer)
+</script>
+
+</body>
+</html>
